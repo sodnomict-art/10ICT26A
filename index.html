@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мэдээллийн Технологи - Гүйцэтгэлийн үнэлгээний сорил</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:disabled { cursor: not-allowed; }
+        .correct-answer { background-color: #10b981 !important; color: white !important; border-color: #10b981 !important; }
+        .wrong-answer { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 text-white p-6 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">Мэдээллийн технологийн сорил</h1>
+            <p class="text-blue-100 text-sm md:text-base">Гүйцэтгэлийн үнэлгээ-2026 (10-р ангийн блюпринт дагуу)</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-8 text-center">
+            <div class="mb-8">
+                <i class="fas fa-laptop-code text-6xl text-blue-500 mb-4"></i>
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Сорилын тухай</h2>
+                <ul class="text-gray-600 text-left max-w-md mx-auto space-y-2 mb-6">
+                    <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Нийт асуулт: 20 (Сонгох)</li>
+                    <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Сэдэв: МХХТ, Өгөгдөл, Мультимедиа, Өгөгдлийн сан</li>
+                    <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Хариулт бүрийн дараа дэлгэрэнгүй тайлбар гарна.</li>
+                </ul>
+            </div>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                Сорилыг эхлүүлэх
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="p-6 md:p-8 hidden">
+            <!-- Progress -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm font-medium text-gray-500 mb-2">
+                    <span id="question-counter">Асуулт 1 / 20</span>
+                    <span id="score-counter">Оноо: 0</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <h2 id="question-text" class="text-lg md:text-xl font-semibold text-gray-800 mb-6 min-h-[60px]">
+                Асуулт энд байрлана...
+            </h2>
+
+            <!-- Options -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Options will be injected here via JS -->
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-container" class="hidden rounded-lg p-4 mb-6 border-l-4 fade-in">
+                <div class="flex items-start">
+                    <div id="feedback-icon" class="mt-0.5 mr-3 text-xl"></div>
+                    <div>
+                        <h3 id="feedback-title" class="font-bold text-lg mb-1"></h3>
+                        <p id="feedback-text" class="text-gray-700 text-sm md:text-base"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Button -->
+            <div class="text-right">
+                <button id="next-btn" onclick="nextQuestion()" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition">
+                    Дараагийн асуулт <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="p-8 text-center hidden fade-in">
+            <i class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Сорил дууслаа!</h2>
+            <p class="text-gray-600 mb-6">Таны гаргасан амжилт:</p>
+            
+            <div class="flex justify-center items-center mb-8">
+                <div class="w-32 h-32 rounded-full border-8 border-blue-100 flex items-center justify-center bg-blue-50 relative">
+                    <svg class="absolute top-0 left-0 w-full h-full" viewBox="0 0 36 36">
+                        <path id="score-circle" class="text-blue-600" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-dashoffset="0" />
+                    </svg>
+                    <div class="text-center">
+                        <span id="final-score" class="text-3xl font-bold text-blue-600">0</span>
+                        <span class="text-gray-500 block text-sm">/ 20</span>
+                    </div>
+                </div>
+            </div>
+
+            <p id="result-message" class="text-lg font-medium text-gray-800 mb-8"></p>
+
+            <button onclick="location.reload()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-full transition">
+                <i class="fas fa-redo mr-2"></i> Дахин эхлэх
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Quiz Data based on the provided Blueprint
+        const quizData = [
+            // МХХТ-ийн ёс зүй, аюулгүй байдал, оюуны өмч
+            {
+                question: "Программ хангамжийн нээлттэй эхийн (Open source) гол онцлог юу вэ?",
+                options: [
+                    "Зөвхөн худалдаж авсан хүн ашиглах боломжтой.",
+                    "Эх кодыг хүн бүр харж, өөрчилж, хөгжүүлэх боломжтой.",
+                    "Интернетгүй үед ажиллах боломжгүй.",
+                    "Зөвхөн нэг үйлдлийн систем дээр ажилладаг."
+                ],
+                correct: 1,
+                explanation: "Нээлттэй эхийн программ хангамж (жишээ нь Linux, Python) нь хэн бүхэнд эх кодыг нь харах, засах, түгээх эрхийг олгодог лицензтэй байдаг."
+            },
+            {
+                question: "Мэдээллийн аюулгүй байдлыг хангахын тулд нууц үг (password) зохиохдоо аль дүрмийг баримтлах нь хамгийн зөв бэ?",
+                options: [
+                    "Өөрийн төрсөн он сар өдрийг ашиглах",
+                    "Их, бага үсэг, тоо болон тусгай тэмдэгт хольж 8-аас дээш тэмдэгттэй байх",
+                    "Бүх бүртгэлдээ яг ижил нууц үг ашиглах",
+                    "Зөвхөн цээжлэхэд хялбар утасны дугаараа хийх"
+                ],
+                correct: 1,
+                explanation: "Нарийн нийлмэл, урт нууц үг нь хакерууд (brute-force attack) тааж олох, эвдэх магадлалыг эрс бууруулдаг."
+            },
+            {
+                question: "Зохиогчийн эрх (Copyright) гэдэг нь юуг хамгаалдаг вэ?",
+                options: [
+                    "Зөвхөн техник хангамжийн төхөөрөмжүүдийг",
+                    "Хүний оюун ухаанаар бүтээгдсэн анхдагч бүтээл, зохиогчийн эрхийг",
+                    "Зөвхөн интернэтээс татаж авсан үнэгүй зургуудыг",
+                    "Компьютерийн вирусийн эсрэг программыг"
+                ],
+                correct: 1,
+                explanation: "Зохиогчийн эрх нь ном, дуу хөгжим, программ хангамж, зураг зэрэг оюуны өмчийн бүтээлийг зөвшөөрөлгүй хуулбарлах, түгээхээс хуулиар хамгаалдаг."
+            },
+            {
+                question: "Цахим орчинд бусдын бүтээлийг (текст, зураг) өөрийн мэтээр ашиглах нь ямар зөрчил вэ?",
+                options: [
+                    "Кибер халдлага (Cyber attack)",
+                    "Мэдээллийн нэгтгэл (Data aggregation)",
+                    "Оюуны хулгай буюу Плагиаризм (Plagiarism)",
+                    "Нээлттэй эх (Open source)"
+                ],
+                correct: 2,
+                explanation: "Бусдын оюуны бүтээлийг эх сурвалжийг нь дурдалгүйгээр өөрийн нэр дээр гаргахыг плагиаризм буюу оюуны хулгай гэнэ. Энэ нь МХХТ-ийн ёс зүйн ноцтой зөрчил юм."
+            },
+            {
+                question: "Shareware (Туршилтын хугацаатай) лицензийн утга юу вэ?",
+                options: [
+                    "Үүрд үнэ төлбөргүй ашиглах эрхтэй.",
+                    "Тодорхой хугацаанд үнэгүй туршиж үзээд, цаашид ашиглах бол төлбөр төлдөг.",
+                    "Эх кодыг нь өөрчилж худалдах эрхтэй.",
+                    "Зөвхөн гар утсан дээр ашиглах зориулалттай."
+                ],
+                correct: 1,
+                explanation: "Shareware нь хэрэглэгчдэд программыг худалдаж авахаас өмнө тодорхой хугацаанд (жишээ нь 30 хоног) эсвэл хязгаарлагдмал боломжтойгоор туршиж үзэх боломж олгодог лиценз юм."
+            },
+
+            // Өгөгдөл, мэдээлэл, мэдээллийн нэгдсэн боловсруулалт
+            {
+                question: "Өгөгдөл (Data), Мэдээлэл (Information), Мэдлэг (Knowledge) гурвын зөв дарааллыг сонгоно уу.",
+                options: [
+                    "Мэдлэг -> Мэдээлэл -> Өгөгдөл",
+                    "Мэдээлэл -> Өгөгдөл -> Мэдлэг",
+                    "Өгөгдөл -> Мэдээлэл -> Мэдлэг",
+                    "Өгөгдөл -> Мэдлэг -> Мэдээлэл"
+                ],
+                correct: 2,
+                explanation: "Түүхий баримтуудыг Өгөгдөл гэнэ. Өгөгдлийг боловсруулж утга санаатай болгосныг Мэдээлэл гэнэ. Мэдээллийг хэрэглээнд нэвтрүүлж, туршлагаар баяжуулсныг Мэдлэг гэнэ."
+            },
+            {
+                question: "Мэдээллийн үнэ цэнийг тодорхойлох гол шинж чанаруудад аль нь хамаарах вэ?",
+                options: [
+                    "Урт, богино, өнгөт байх",
+                    "Үнэн зөв, цаг үеэ олсон, бүрэн гүйцэд байх",
+                    "Зөвхөн англи хэл дээр байх",
+                    "Интернэтэд байршсан байх"
+                ],
+                correct: 1,
+                explanation: "Мэдээлэл нь худал алдаагүй (үнэн зөв), хэрэгтэй үедээ олддог (цаг үеэ олсон), шийдвэр гаргахад хангалттай (бүрэн гүйцэд) байж гэмээнэ үнэ цэнэтэй болдог."
+            },
+            {
+                question: "Багц буюу нэгдсэн мэдээлэл боловсруулах (Batch processing) гэж юу вэ?",
+                options: [
+                    "Өгөгдөл орж ирэх үед шууд тухайн агшинд нь боловсруулах",
+                    "Өгөгдлийг тодорхой хугацаанд цуглуулж багцлаад, нэгтгэн боловсруулах",
+                    "Зөвхөн дууны файлыг засварлах үйл явц",
+                    "Компьютерийн дэлгэцийн нягтаршлыг тохируулах"
+                ],
+                correct: 1,
+                explanation: "Batch processing гэдэг нь тухайн өгөгдлүүдийг тэр дор нь биш, харин тодорхой хэмжээгээр цуглуулж байгаад (жишээ нь сарын эцсийн цалин бодох) нэгэн зэрэг автоматаар боловсруулахыг хэлнэ."
+            },
+            {
+                question: "Мэдээлэл боловсруулах үйл ажиллагаанд 'Зорилгын дагуу төлөвлөгөө гаргах' үе шат яагаад чухал вэ?",
+                options: [
+                    "Цаг хугацаа болон нөөцийг хэмнэж, хүссэн үр дүндээ хүрэх замыг тодорхойлдог.",
+                    "Компьютерийн хүчин чадлыг ихэсгэдэг учраас.",
+                    "Программ хангамжийн үнийг бууруулдаг учраас.",
+                    "Төлөвлөгөө гаргах шаардлагагүй, шууд хийх нь илүү хурдан байдаг."
+                ],
+                correct: 0,
+                explanation: "Аливаа төсөл, өгөгдөл боловсруулах ажлыг эхлэхийн өмнө зорилгоо тодорхойлж, төлөвлөх нь илүүц ажил хийхээс сэргийлж, зөв үр дүнд хүргэдэг."
+            },
+            {
+                question: "Цахим өгөгдлийг хадгалах, нөөцлөх (Backup) хамгийн найдвартай орчин үеийн арга аль нь вэ?",
+                options: [
+                    "Зөвхөн компьютерийнхээ Desktop дээр хадгалах",
+                    "Цаасан дээр хэвлэж хавтаслах",
+                    "Үүлэн технологи (Cloud storage) болон гадаад хатуу диск (External HDD) ашиглах",
+                    "Имэйлээр өөртөө явуулаад эх хувийг нь устгах"
+                ],
+                correct: 2,
+                explanation: "Үүлэн технологи (Google Drive, OneDrive гэх мэт) нь төхөөрөмж эвдэрсэн ч өгөгдлийг интернетээр дамжуулан хаанаас ч сэргээх боломжийг олгодог."
+            },
+
+            // Мультимедиа
+            {
+                question: "Мультимедиа технологийн үндсэн 5 элементэд юу юу ордог вэ?",
+                options: [
+                    "Хулгана, гар, дэлгэц, процессор, санах ой",
+                    "Текст, зураг, аудио (дуу), видео, хөдөлгөөнт зураг (animation)",
+                    "Word, Excel, PowerPoint, Access, Publisher",
+                    "Интернэт, сүлжээ, сервер, клиент, өгөгдлийн сан"
+                ],
+                correct: 1,
+                explanation: "Мульти (олон) медиа (мэдээллийн хэрэгсэл) гэдэг нь мэдээллийг хэрэглэгчид хүргэхийн тулд Текст, Зураг, Дуу, Дүрс (видео), Анимейшн зэргийг хослуулан ашиглахыг хэлнэ."
+            },
+            {
+                question: "Хөдөлгөөнт зураг (Animation) үүсэх үндсэн зарчим юу вэ?",
+                options: [
+                    "Нэг зургийг маш удаан хугацаанд дэлгэцэнд харуулах",
+                    "Олон тооны үл ялиг ялгаатай хөдөлгөөнгүй зургуудыг ар араас нь хурдан солих",
+                    "Дууны файлыг дүрс рүү хөрвүүлэх",
+                    "Зургийн нягтаршлыг (Resolution) өөрчлөх"
+                ],
+                correct: 1,
+                explanation: "Анимейшн нь хүний нүдний харааны саатлын онцлогт тулгуурлан, секундад 12-24 (FPS) болон түүнээс дээш кадр зургийг хурдан гүйлгэж хөдөлгөөний хуурмаг мэдрэмж төрүүлдэг."
+            },
+            {
+                question: "Аудио (Дууны) мэдээлэл боловсруулах программын үндсэн үүрэгт аль нь хамаарахгүй вэ?",
+                options: [
+                    "Дууны хэрэгцээгүй хэсгийг хайчлах (Trim)",
+                    "Ар талын шуугианыг багасгах (Noise reduction)",
+                    "Дууны түвшнийг ихэсгэж, багасгах",
+                    "Хүснэгтэн мэдээллээс график байгуулах"
+                ],
+                correct: 3,
+                explanation: "Хүснэгтээс график байгуулах нь Excel зэрэг хүснэгтэн мэдээлэл боловсруулах программын үүрэг бөгөөд Аудио засварлах (жишээ нь Audacity) программд хамааралгүй."
+            },
+            {
+                question: "Видео боловсруулах программуудад (жишээ нь Premiere, CapCut) байдаг 'Timeline' гэж юуг хэлдэг вэ?",
+                options: [
+                    "Цаг агаарын мэдээлэл харуулдаг цонх",
+                    "Видео, дуу, текст зэрэг элементүүдийг цаг хугацааны дарааллаар байрлуулж, засварлах талбар",
+                    "Зөвхөн өнгөний тохируулга хийдэг хэсэг",
+                    "Видеонд хэдэн хүн байгааг тоолддог хэрэгсэл"
+                ],
+                correct: 1,
+                explanation: "Timeline (Цагийн хуваарь) нь видео засварлах үйл явцын хамгийн чухал хэсэг бөгөөд аль дүрс хэд дэх секундэд гарч, хэзээ дуусахыг зохион байгуулдаг талбар юм."
+            },
+            {
+                question: "Дараах өргөтгөлүүдээс (File extensions) аль нь ВИДЕО файлын өргөтгөл вэ?",
+                options: [
+                    ".mp3, .wav",
+                    ".jpg, .png",
+                    ".mp4, .avi, .mov",
+                    ".docx, .pdf"
+                ],
+                correct: 2,
+                explanation: ".mp4, .avi, .mov нь видео файлын өргөтгөл. .mp3 (аудио), .jpg (зураг), .docx (баримт бичиг) юм."
+            },
+
+            // Өгөгдлийн сан
+            {
+                question: "Мэдээллийн систем (Information System) гэдэгт юуг ойлгох вэ?",
+                options: [
+                    "Зөвхөн компьютерийн эд ангиуд",
+                    "Өгөгдлийг цуглуулах, боловсруулах, хадгалах, түгээх зорилготой хүн, техник, программ, өгөгдлийн нэгдэл",
+                    "Зөвхөн интернэтийн сүлжээний утаснууд",
+                    "Гагцхүү байгууллагын санхүүгийн тайлан гаргах үйл явц"
+                ],
+                correct: 1,
+                explanation: "Мэдээллийн систем нь бүхэл бүтэн цогц ойлголт бөгөөд дотроо техник хангамж, программ, өгөгдлийн сан, сүлжээ, болон түүнийг ашиглаж буй хүмүүсийг бүгдийг нь багтаадаг."
+            },
+            {
+                question: "Өгөгдлийн сангийн хүснэгтэд 'Талбар' (Field/Column) нь юуг илэрхийлдэг вэ?",
+                options: [
+                    "Нэг объектын талаарх бүрэн мэдээлэл (жишээ нь 1 сурагчийн бүх мэдээлэл)",
+                    "Нэг төрлийн өгөгдлийн шинж чанар (жишээ нь зөвхөн 'Овог' эсвэл 'Нас')",
+                    "Бүх хүснэгтийн нэгдсэн гарчиг",
+                    "Өгөгдлийн санг устгах комманд"
+                ],
+                correct: 1,
+                explanation: "Хүснэгтийн баганыг Талбар (Field) гэх бөгөөд энэ нь тухайн объектын нэг шинж чанарыг (жишээ нь: Регистрийн дугаар, Утас) агуулдаг."
+            },
+            {
+                question: "Өгөгдлийн сангийн 'Бичлэг' (Record/Row) гэдэг нь юу вэ?",
+                options: [
+                    "Хүснэгтийн нэг мөр буюу тухайн нэг объектын талаарх хоорондоо хамааралтай талбаруудын утгын нэгдэл",
+                    "Хүснэгтийн нэг багана",
+                    "Дуу хураагуураар бичиж авсан дуут файл",
+                    "Өгөгдлийн сангийн нууц үг"
+                ],
+                correct: 0,
+                explanation: "Хүснэгтийн мөрийг Бичлэг (Record) гэдэг. Нэг мөр нь жишээлбэл нэг сурагчийн овог, нэр, анги, дүн зэрэг бүх мэдээллийг цогцоор нь агуулна."
+            },
+            {
+                question: "DBMS (Database Management System) буюу Өгөгдлийн сан удирдах системийн гол зорилго юу вэ?",
+                options: [
+                    "Зөвхөн вирус устгах",
+                    "Өгөгдлийн санг үүсгэх, хадгалах, өөрчлөх, хайх, хамгаалах үйл ажиллагааг хэрэглэгч болон программд олгох",
+                    "Компьютерийн дэлгэцийн өнгө тохируулах",
+                    "Бичвэр боловсруулж ном хэвлэх"
+                ],
+                correct: 1,
+                explanation: "DBMS (жишээ нь MySQL, MS Access, Oracle) нь хэрэглэгч болон өгөгдлийн сангийн хооронд зуучлагч хийж, их хэмжээний өгөгдөлтэй ажиллах боломжийг бүрдүүлдэг программ юм."
+            },
+            {
+                question: "Өгөгдлийн сангийн хүснэгтийн 'Анхдагч түлхүүр' (Primary Key) ямар үүрэгтэй вэ?",
+                options: [
+                    "Хүснэгтийн бичлэг бүрийг дахин давтагдахгүй, цор ганц байдлаар ялгаж таних",
+                    "Өгөгдлийн санг онгойлгох нууц үг болох",
+                    "Хүснэгтийн бүх мэдээллийг автоматаар устгах",
+                    "Зөвхөн тоон мэдээлэл оруулахыг шаардах"
+                ],
+                correct: 0,
+                explanation: "Анхдагч түлхүүр (Primary key) нь бичлэгүүд хоорондоо холилдохоос сэргийлдэг. Жишээлбэл, хүмүүсийн нэр давхцаж болох ч 'Регистрийн дугаар' хэзээ ч давхцахгүй тул түлхүүр талбар болдог."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const progressBar = document.getElementById('progress-bar');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            
+            const q = quizData[currentQuestionIndex];
+            
+            // Update Top Info
+            questionCounter.textContent = `Асуулт ${currentQuestionIndex + 1} / ${quizData.length}`;
+            scoreCounter.textContent = `Оноо: ${score}`;
+            
+            // Progress Bar (5% per question)
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Set Question Text
+            questionText.textContent = `${currentQuestionIndex + 1}. ${q.question}`;
+
+            // Create Options
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-lg border-2 border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 focus:outline-none text-gray-700 font-medium';
+                
+                // Add letter prefix (A, B, C, D)
+                const letter = String.fromCharCode(65 + index);
+                btn.innerHTML = `<span class="font-bold mr-2 text-blue-600">${letter}.</span> ${option}`;
+                
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const allBtns = optionsContainer.querySelectorAll('button');
+
+            // Disable all buttons
+            allBtns.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-blue-50', 'hover:border-blue-300');
+                
+                // Highlight correct answer
+                if (index === q.correct) {
+                    btn.classList.add('correct-answer');
+                }
+                // Highlight wrong answer if user selected it
+                if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('wrong-answer');
+                }
+            });
+
+            // Update Score
+            if (isCorrect) {
+                score++;
+                scoreCounter.textContent = `Оноо: ${score}`;
+            }
+
+            showFeedback(isCorrect, q.explanation);
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showFeedback(isCorrect, explanationText) {
+            feedbackContainer.classList.remove('hidden', 'bg-green-50', 'border-green-400', 'bg-red-50', 'border-red-400');
+            
+            if (isCorrect) {
+                feedbackContainer.classList.add('bg-green-50', 'border-green-400');
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+                feedbackTitle.textContent = 'Зөв хариулт!';
+                feedbackTitle.className = 'font-bold text-lg mb-1 text-green-700';
+            } else {
+                feedbackContainer.classList.add('bg-red-50', 'border-red-400');
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+                feedbackTitle.textContent = 'Буруу хариулт!';
+                feedbackTitle.className = 'font-bold text-lg mb-1 text-red-700';
+            }
+
+            feedbackText.textContent = explanationText;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            const scoreElement = document.getElementById('final-score');
+            const messageElement = document.getElementById('result-message');
+            const scoreCircle = document.getElementById('score-circle');
+            
+            // Animate score counter
+            let currentDisplayScore = 0;
+            const interval = setInterval(() => {
+                if(currentDisplayScore >= score) {
+                    clearInterval(interval);
+                } else {
+                    currentDisplayScore++;
+                    scoreElement.textContent = currentDisplayScore;
+                }
+            }, 50);
+
+            if(score === 0) scoreElement.textContent = 0; // Fix for 0 score
+
+            // Percentage for SVG Circle (Dash offset logic)
+            const percentage = (score / quizData.length) * 100;
+            const offset = 100 - percentage;
+            scoreCircle.style.strokeDashoffset = offset;
+
+            // Result Messages based on score
+            if (percentage >= 90) {
+                messageElement.textContent = "А маш сайн! Та Мэдээллийн технологийн хичээлийн мэдлэгээ бүрэн эзэмшжээ.";
+                messageElement.className = "text-lg font-medium text-green-600 mb-8";
+            } else if (percentage >= 70) {
+                messageElement.textContent = "Сайн байна. Гэхдээ зарим сэдвийг дахин сэргээж хараарай.";
+                messageElement.className = "text-lg font-medium text-blue-600 mb-8";
+            } else if (percentage >= 40) {
+                messageElement.textContent = "Дунд зэрэг. Үндсэн ойлголтуудаа дахин нэг уншиж, бататгах шаардлагатай.";
+                messageElement.className = "text-lg font-medium text-yellow-600 mb-8";
+            } else {
+                messageElement.textContent = "Хангалтгүй. Багшийн заасан хичээлүүдийг эхнээс нь анхааралтай судална уу.";
+                messageElement.className = "text-lg font-medium text-red-600 mb-8";
+            }
+        }
+    </script>
+</body>
+</html>
